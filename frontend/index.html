@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VetClinic Pro — Sistema de Gestión</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">�</span>
+      <span class="logo-text">VetClinic</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">📊</span><span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-page="propietarios">
+        <span class="nav-icon">👤</span><span>Propietarios</span>
+      </a>
+      <a href="#" class="nav-item" data-page="pacientes">
+        <span class="nav-icon">🐶</span><span>Pacientes</span>
+      </a>
+      <a href="#" class="nav-item" data-page="citas">
+        <span class="nav-icon">📅</span><span>Citas</span>
+      </a>
+      <a href="#" class="nav-item" data-page="tratamientos">
+        <span class="nav-icon">💊</span><span>Tratamientos</span>
+      </a>
+      <a href="#" class="nav-item" data-page="clientes">
+        <span class="nav-icon">👥</span><span>Clientes</span>
+      </a>
+    </nav>
+
+    <div style="margin-top:auto;padding:20px 16px;border-top:1px solid rgba(255,255,255,.06)">
+      <a href="landing.html" onclick="sessionStorage.clear()" style="display:flex;align-items:center;gap:8px;
+        text-decoration:none;color:rgba(255,255,255,.35);font-size:12px;font-weight:600;transition:color .2s"
+        onmouseover="this.style.color='rgba(255,255,255,.7)'"
+        onmouseout="this.style.color='rgba(255,255,255,.35)'">
+        ← Cerrar sesión
+      </a>
+      <div style="font-size:10px;color:rgba(255,255,255,.2);margin-top:8px;letter-spacing:.5px">
+        VETCLINIC PRO v1.0
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <h1 class="page-title" id="page-title">Dashboard</h1>
+      </div>
+      <div class="topbar-right">
+        <div style="text-align:right;margin-right:4px">
+          <div style="font-size:13px;font-weight:600;color:#fff" id="clock"></div>
+          <div style="font-size:11px;color:rgba(255,255,255,.4)" id="date-display"></div>
+        </div>
+        <div class="user-avatar">VET</div>
+      </div>
+    </header>
+
+    <div class="content" id="content">
+      <div style="text-align:center;padding:80px;color:rgba(255,255,255,.3)">
+        <div style="font-size:48px;margin-bottom:16px">🐾</div>
+        <div style="font-size:14px">Cargando sistema...</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal" id="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">Formulario</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" style="
+    display:none;position:fixed;bottom:28px;right:28px;
+    padding:14px 22px;border-radius:12px;color:#fff;
+    font-size:13px;font-weight:700;z-index:999;
+    box-shadow:0 8px 32px rgba(0,0,0,.4);
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.15);
+    animation:slideInRight .3s ease;
+  "></div>
+  <style>
+    @keyframes slideInRight {
+      from { transform: translateX(100px); opacity: 0; }
+      to   { transform: translateX(0);     opacity: 1; }
+    }
+  </style>
+
+  <script src="db.js"></script>
+  <script>
+    // Verificar que sea admin
+    if (sessionStorage.getItem("vet_role") !== "admin") {
+      window.location.href = "landing.html";
+    }
+  </script>
+  <script src="app.js"></script>
+  <script>
+    // Reloj en tiempo real
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock").textContent =
+        now.toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      document.getElementById("date-display").textContent =
+        now.toLocaleDateString("es", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>

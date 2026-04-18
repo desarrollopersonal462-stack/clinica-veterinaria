@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VetClinic — Portal del Cliente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sidebar cliente -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🐾</span>
+      <span class="logo-text">VetClinic</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="inicio"><span class="nav-icon">🏠</span><span>Inicio</span></a>
+      <a href="#" class="nav-item" data-page="mis-mascotas"><span class="nav-icon">🐶</span><span>Mis Mascotas</span></a>
+      <a href="#" class="nav-item" data-page="mis-citas"><span class="nav-icon">📅</span><span>Mis Citas</span></a>
+      <a href="#" class="nav-item" data-page="mis-tratamientos"><span class="nav-icon">💊</span><span>Tratamientos</span></a>
+    </nav>
+    <div style="margin-top:auto;padding:20px 16px;border-top:1px solid rgba(255,255,255,.06)">
+      <div style="font-size:12px;color:rgba(255,255,255,.4);margin-bottom:10px">
+        👤 <span id="nombre-usuario" style="color:rgba(255,255,255,.7);font-weight:600"></span>
+      </div>
+      <a href="landing.html" onclick="sessionStorage.clear()" style="display:flex;align-items:center;gap:8px;
+        text-decoration:none;color:rgba(255,255,255,.35);font-size:12px;font-weight:600;transition:color .2s"
+        onmouseover="this.style.color='rgba(255,255,255,.7)'" onmouseout="this.style.color='rgba(255,255,255,.35)'">
+        ← Cerrar sesión
+      </a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1 class="page-title" id="page-title">Inicio</h1>
+      <div class="topbar-right">
+        <div style="text-align:right;margin-right:4px">
+          <div style="font-size:13px;font-weight:600;color:#fff" id="clock"></div>
+          <div style="font-size:11px;color:rgba(255,255,255,.4)" id="date-display"></div>
+        </div>
+        <div class="user-avatar" id="avatar-initials">CL</div>
+      </div>
+    </header>
+    <div class="content" id="content">
+      <div style="text-align:center;padding:80px;color:rgba(255,255,255,.3)">
+        <div style="font-size:48px;margin-bottom:16px">🐾</div>
+        <div>Cargando...</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal solicitar cita -->
+  <div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal" id="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">Formulario</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <div id="toast" style="display:none;position:fixed;bottom:28px;right:28px;padding:14px 22px;
+    border-radius:12px;color:#fff;font-size:13px;font-weight:700;z-index:999;
+    box-shadow:0 8px 32px rgba(0,0,0,.4);backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.15);"></div>
+
+  <script src="db.js"></script>
+  <script>
+    // ── Verificar sesión ──────────────────────────────────────────
+    const role = sessionStorage.getItem("vet_role");
+    const user = sessionStorage.getItem("vet_user");
+    if (role !== "client") { window.location.href = "landing.html"; }
+
+    document.getElementById("nombre-usuario").textContent = user;
+    const initials = user ? user.slice(0, 2).toUpperCase() : "CL";
+    document.getElementById("avatar-initials").textContent = initials;
+
+    // Reloj
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock").textContent =
+        now.toLocaleTimeString("es", { hour:"2-digit", minute:"2-digit", second:"2-digit" });
+      document.getElementById("date-display").textContent =
+        now.toLocaleDateString("es", { weekday:"short", day:"numeric", month:"short", year:"numeric" });
+    }
+    updateClock(); setInterval(updateClock, 1000);
+
+    // ── Utilidades ────────────────────────────────────────────────
+    function toast(msg, ok = true) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.background = ok ? "#38a169" : "#e53e3e";
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 2800);
+    }
+    function openModal(title, body, footer) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML   = body;
+      document.getElementById("modal-footer").innerHTML = footer;
+      document.getElementById("modal-overlay").classList.add("open");
+    }
+    function closeModal() { document.getElementById("modal-overlay").classList.remove("open"); }
+    function emptyMsg(icon, msg) {
+      return `<div style="text-align:center;padding:48px;color:rgba(255,255,255,.3)">
+        <div style="font-size:40px;margin-bottom:12px">${icon}</div>
+        <div style="font-size:13px">${msg}</div></div>`;
+    }
+
+    // ── Router ────────────────────────────────────────────────────
+    const titles = { inicio:"Inicio", "mis-mascotas":"Mis Mascotas", "mis-citas":"Mis Citas", "mis-tratamientos":"Mis Tratamientos" };
+    const renders = { inicio: pInicio, "mis-mascotas": pMascotas, "mis-citas": pCitas, "mis-tratamientos": pTratamientos };
+
+    async function navigate(page) {
+      document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+      document.querySelector(`[data-page="${page}"]`).classList.add("active");
+      document.getElementById("page-title").textContent = titles[page];
+      await renders[page]();
+    }
+    document.querySelectorAll(".nav-item").forEach(el => {
+      el.addEventListener("click", e => { e.preventDefault(); navigate(el.dataset.page); });
+    });
+
+    // ── Obtener datos del cliente ─────────────────────────────────
+    // El cliente ve solo los registros donde su usuario coincide con el propietario
+    async function getMisPropietarios() {
+      const todos = await getAll("propietarios");
+      // Busca propietarios cuyo nombre de usuario coincida
+      return todos.filter(p => p.usuario === user);
+    }
+    async function getMisMascotas() {
+      const props = await getMisPropietarios();
+      const nombres = props.map(p => p.nombre);
+      const todos = await getAll("pacientes");
+      return todos.filter(p => nombres.includes(p.propietario));
+    }
+    async function getMisCitas() {
+      const mascotas = await getMisMascotas();
+      const nombres = mascotas.map(m => m.nombre);
+      const todos = await getAll("citas");
+      return todos.filter(c => nombres.includes(c.paciente));
+    }
+    async function getMisTratamientos() {
+      const mascotas = await getMisMascotas();
+      const nombres = mascotas.map(m => m.nombre);
+      const todos = await getAll("tratamientos");
+      return todos.filter(t => nombres.includes(t.paciente));
+    }
+
+    // ── Páginas ───────────────────────────────────────────────────
+    async function pInicio() {
+      const mascotas = await getMisMascotas();
+      const citas    = await getMisCitas();
+      const trts     = await getMisTratamientos();
+      const hoy      = new Date().toISOString().slice(0, 10);
+      const proximas = citas.filter(c => c.estado === "Confirmada" && c.fecha >= hoy).slice(0, 3);
+      const activos  = trts.filter(t => t.estado === "Activo").length;
+
+      document.getElementById("content").innerHTML = `
+      <div style="margin-bottom:28px">
+        <h2 style="font-size:24px;font-weight:800;color:#fff;margin-bottom:6px">
+          ¡Bienvenido, ${user}! 👋
+        </h2>
+        <p style="color:var(--text-muted);font-size:14px">Aquí tienes un resumen de tus mascotas y citas.</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><span class="stat-icon">🐾</span><div><div class="stat-label">Mis mascotas</div><div class="stat-value">${mascotas.length}</div></div></div>
+        <div class="stat-card"><span class="stat-icon">📅</span><div><div class="stat-label">Citas confirmadas</div><div class="stat-value">${citas.filter(c=>c.estado==="Confirmada").length}</div></div></div>
+        <div class="stat-card"><span class="stat-icon">💊</span><div><div class="stat-label">Tratamientos activos</div><div class="stat-value">${activos}</div></div></div>
+      </div>
+      <div style="margin-top:28px">
+        <div class="section-header"><h2>Próximas citas</h2></div>
+        <div class="timeline">
+          ${proximas.length === 0
+            ? emptyMsg("📅", "No tienes citas próximas.")
+            : proximas.map(c => `
+            <div class="timeline-item">
+              <div class="timeline-time">${c.hora}</div>
+              <div class="timeline-info">
+                <div class="timeline-name">${c.paciente}</div>
+                <div class="timeline-sub">${c.motivo} · ${c.veterinario} · ${c.fecha}</div>
+              </div>
+              <span class="badge badge-green">Confirmada</span>
+            </div>`).join("")}
+        </div>
+      </div>`;
+    }
+
+    async function pMascotas() {
+      const lista = await getMisMascotas();
+      document.getElementById("content").innerHTML = `
+      <div class="section-header"><h2>Mis Mascotas</h2></div>
+      ${lista.length === 0
+        ? emptyMsg("🐾", "No tienes mascotas registradas. Contacta a la clínica para registrar una.")
+        : `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px">
+          ${lista.map(m => `
+          <div class="stat-card" style="flex-direction:column;align-items:flex-start;gap:12px;padding:24px">
+            <div style="font-size:48px">${m.especie==="Perro"?"🐶":m.especie==="Gato"?"🐱":"🐾"}</div>
+            <div>
+              <div style="font-size:18px;font-weight:800;color:#fff">${m.nombre}</div>
+              <div style="font-size:13px;color:var(--text-muted);margin-top:4px">${m.especie} · ${m.raza}</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Nacimiento: ${m.nacimiento}</div>
+            </div>
+            <span class="badge badge-green">Activo</span>
+          </div>`).join("")}
+        </div>`}`;
+    }
+
+    async function pCitas() {
+      const lista = await getMisCitas();
+      const badge = e => e === "Confirmada" ? "badge-green" : "badge-red";
+      const mascotas = await getMisMascotas();
+      document.getElementById("content").innerHTML = `
+      <div class="section-header">
+        <h2>Mis Citas</h2>
+        ${mascotas.length > 0 ? `<button class="btn btn-primary" onclick="solicitarCita()">+ Solicitar Cita</button>` : ""}
+      </div>
+      ${lista.length === 0
+        ? emptyMsg("📅", "No tienes citas registradas.")
+        : `<div class="table-wrap"><table>
+          <thead><tr><th>Mascota</th><th>Veterinario</th><th>Fecha</th><th>Hora</th><th>Motivo</th><th>Estado</th></tr></thead>
+          <tbody>
+            ${lista.map(c => `
+            <tr>
+              <td><strong>${c.paciente}</strong></td>
+              <td>${c.veterinario}</td>
+              <td>${c.fecha}</td>
+              <td>${c.hora}</td>
+              <td>${c.motivo}</td>
+              <td><span class="badge ${badge(c.estado)}">${c.estado}</span></td>
+            </tr>`).join("")}
+          </tbody>
+        </table></div>`}`;
+      window._misMascotas = mascotas;
+    }
+
+    async function solicitarCita() {
+      const mascotas = window._misMascotas || await getMisMascotas();
+      openModal("Solicitar Cita", `
+        <div class="form-grid">
+          <div class="form-group"><label>Mascota *</label>
+            <select id="sc-pac">${mascotas.map(m => `<option>${m.nombre}</option>`).join("")}</select>
+          </div>
+          <div class="form-group"><label>Veterinario *</label>
+            <select id="sc-vet"><option>Dr. Rodríguez</option><option>Dra. Pérez</option><option>Dr. Gómez</option></select>
+          </div>
+          <div class="form-group"><label>Fecha *</label><input id="sc-fecha" type="date" /></div>
+          <div class="form-group"><label>Hora *</label><input id="sc-hora" type="time" /></div>
+          <div class="form-group full"><label>Motivo *</label><textarea id="sc-motivo" placeholder="Describe el motivo..."></textarea></div>
+        </div>`,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+         <button class="btn btn-primary" onclick="guardarSolicitud()">Solicitar</button>`
+      );
+    }
+
+    async function guardarSolicitud() {
+      const sel         = document.getElementById("sc-pac");
+      const paciente    = sel.value;
+      const veterinario = document.getElementById("sc-vet").value;
+      const fecha       = document.getElementById("sc-fecha").value;
+      const hora        = document.getElementById("sc-hora").value;
+      const motivo      = document.getElementById("sc-motivo").value.trim();
+      if (!fecha || !hora || !motivo) { toast("Completa todos los campos.", false); return; }
+      const lista = await getAll("citas");
+      if (lista.some(c => c.veterinario === veterinario && c.fecha === fecha && c.hora === hora && c.estado === "Confirmada")) {
+        toast("Ese veterinario ya tiene una cita en ese horario.", false); return;
+      }
+      // Obtener propietario de la mascota
+      const mascotas = await getMisMascotas();
+      const mascota  = mascotas.find(m => m.nombre === paciente);
+      await addRecord("citas", { paciente, propietario: mascota?.propietario || user, veterinario, fecha, hora, motivo, estado: "Confirmada" });
+      closeModal();
+      toast("Cita solicitada correctamente.");
+      await pCitas();
+    }
+
+    async function pTratamientos() {
+      const lista = await getMisTratamientos();
+      const badge = e => e === "Activo" ? "badge-blue" : "badge-gray";
+      document.getElementById("content").innerHTML = `
+      <div class="section-header"><h2>Mis Tratamientos</h2></div>
+      ${lista.length === 0
+        ? emptyMsg("💊", "No tienes tratamientos registrados.")
+        : `<div class="table-wrap"><table>
+          <thead><tr><th>Mascota</th><th>Medicamento</th><th>Dosis</th><th>Inicio</th><th>Duración</th><th>Estado</th></tr></thead>
+          <tbody>
+            ${lista.map(t => `
+            <tr>
+              <td><strong>${t.paciente}</strong></td>
+              <td>${t.medicamento}</td>
+              <td>${t.dosis}</td>
+              <td>${t.inicio}</td>
+              <td>${t.duracion} días</td>
+              <td><span class="badge ${badge(t.estado)}">${t.estado}</span></td>
+            </tr>`).join("")}
+          </tbody>
+        </table></div>`}`;
+    }
+
+    // ── Init ──────────────────────────────────────────────────────
+    initDB().then(() => navigate("inicio"));
+  </script>
+</body>
+</html>

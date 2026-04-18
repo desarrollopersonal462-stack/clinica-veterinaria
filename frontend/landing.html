@@ -1,0 +1,711 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VetClinic Pro  Bienvenido</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #080c1e;
+      --bg2:     #0d1230;
+      --card:    rgba(255,255,255,.04);
+      --border:  rgba(255,255,255,.08);
+      --accent:  #00b0ff;
+      --accent2: #00e5ff;
+      --muted:   #7986cb;
+      --text:    #e8eaf6;
+      --text-sub:#9fa8da;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /*  Canvas de partículas  */
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /*  Navbar  */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 48px;
+      background: rgba(8,12,30,.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      text-decoration: none;
+    }
+    .navbar-brand span { font-size: 26px; }
+    .navbar-tagline {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: .5px;
+    }
+
+    /*  Hero  */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 24px 60px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,176,255,.12);
+      border: 1px solid rgba(0,176,255,.3);
+      border-radius: 100px;
+      padding: 6px 18px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: .5px;
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 72px);
+      font-weight: 900;
+      line-height: 1.1;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+    .hero h1 .gradient {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 18px;
+      color: var(--text-sub);
+      max-width: 560px;
+      line-height: 1.6;
+      margin-bottom: 56px;
+    }
+
+    /*  Tarjetas de acceso  */
+    .access-cards {
+      display: flex;
+      gap: 28px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      max-width: 820px;
+    }
+    .access-card {
+      flex: 1;
+      min-width: 280px;
+      max-width: 380px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 32px;
+      backdrop-filter: blur(12px);
+      transition: transform .25s, border-color .25s, box-shadow .25s;
+    }
+    .access-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(0,176,255,.35);
+      box-shadow: 0 24px 60px rgba(0,176,255,.12);
+    }
+    .access-card .card-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+    .access-card h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .access-card p {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /*  Botones de tarjeta  */
+    .btn-submit {
+      width: 100%;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .2s, transform .15s;
+      letter-spacing: .3px;
+    }
+    .btn-submit:hover { opacity: .88; transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit.client {
+      background: linear-gradient(135deg, #0077cc, #00b0ff);
+      color: #fff;
+    }
+    .btn-submit.client-outline {
+      background: transparent;
+      border: 1px solid rgba(0,176,255,.5);
+      color: var(--accent);
+    }
+    .btn-submit.client-outline:hover { background: rgba(0,176,255,.08); }
+    .btn-submit.admin {
+      background: linear-gradient(135deg, #5c35cc, #9c27b0);
+      color: #fff;
+    }
+    .btn-cancel {
+      width: 100%;
+      padding: 11px 20px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: border-color .2s, color .2s;
+    }
+    .btn-cancel:hover { border-color: rgba(255,255,255,.25); color: #fff; }
+
+    /*  Stats strip  */
+    .stats-strip {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+      background: rgba(255,255,255,.025);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 40px 24px;
+    }
+    .stat-item {
+      flex: 1;
+      min-width: 160px;
+      max-width: 220px;
+      text-align: center;
+      padding: 0 24px;
+      border-right: 1px solid var(--border);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-size: 40px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-sub);
+      font-weight: 500;
+    }
+
+    /*  Features  */
+    .features {
+      position: relative;
+      z-index: 1;
+      padding: 80px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .features-title {
+      text-align: center;
+      font-size: 32px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+    .features-sub {
+      text-align: center;
+      font-size: 15px;
+      color: var(--text-sub);
+      margin-bottom: 52px;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 24px;
+    }
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 28px;
+      transition: transform .25s, border-color .25s;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0,176,255,.25);
+    }
+    .feature-icon {
+      font-size: 36px;
+      margin-bottom: 16px;
+    }
+    .feature-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .feature-card p {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.6;
+    }
+
+    /*  Footer  */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 32px 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer strong { color: var(--accent); }
+
+    /*  Modales  */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(0,0,0,.65);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: #0f1535;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 20px;
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 32px 80px rgba(0,0,0,.6);
+      animation: modalIn .25s ease;
+    }
+    @keyframes modalIn {
+      from { transform: translateY(20px) scale(.97); opacity: 0; }
+      to   { transform: translateY(0)    scale(1);   opacity: 1; }
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .modal-header h3 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .modal-close {
+      background: rgba(255,255,255,.07);
+      border: none;
+      color: var(--text-sub);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background .2s;
+    }
+    .modal-close:hover { background: rgba(255,255,255,.14); color: #fff; }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 7px;
+      letter-spacing: .4px;
+      text-transform: uppercase;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .form-group input:focus {
+      border-color: var(--accent);
+      background: rgba(0,176,255,.06);
+    }
+    .form-group input::placeholder { color: rgba(255,255,255,.25); }
+
+    .modal-footer-btns {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .modal-footer-btns .btn-cancel { flex: 1; }
+    .modal-footer-btns .btn-submit { flex: 2; }
+
+    .error-msg {
+      display: none;
+      color: #f56565;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: rgba(245,101,101,.1);
+      border: 1px solid rgba(245,101,101,.25);
+      border-radius: 8px;
+    }
+
+    /*  Scrollbar  */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a class="navbar-brand" href="#">
+      <span>🐾</span> VetClinic Pro
+    </a>
+    <span class="navbar-tagline">Sistema de Gestión Veterinaria</span>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">🏥 Sistema de Gestión Veterinaria</div>
+    <h1>Bienvenido a<br><span class="gradient">VetClinic Pro</span></h1>
+    <p class="hero-sub">Gestiona mascotas, citas y tratamientos desde un solo lugar. Selecciona tu tipo de acceso para continuar.</p>
+
+    <div class="access-cards">
+      <!-- Cliente -->
+      <div class="access-card">
+        <div class="card-icon">🐶</div>
+        <h2>Soy Cliente</h2>
+        <p>Consulta tus mascotas, citas programadas y tratamientos activos. Solicita nuevas citas en línea.</p>
+        <div class="card-actions">
+          <button class="btn-submit client" onclick="abrirLogin('client')">Iniciar sesión</button>
+          <button class="btn-submit client-outline" onclick="abrirRegistro()">Crear cuenta nueva</button>
+        </div>
+      </div>
+      <!-- Admin -->
+      <div class="access-card">
+        <div class="card-icon">🏥</div>
+        <h2>Administrador</h2>
+        <p>Acceso completo al sistema: propietarios, pacientes, citas, tratamientos y gestión de clientes.</p>
+        <div class="card-actions">
+          <button class="btn-submit admin" onclick="abrirLogin('admin')">Acceder como Admin</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <div class="stats-strip">
+    <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">Módulos integrados</div></div>
+    <div class="stat-item"><div class="stat-num">2</div><div class="stat-label">Roles de acceso</div></div>
+    <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Datos persistentes</div></div>
+    <div class="stat-item"><div class="stat-num">∞</div><div class="stat-label">Registros ilimitados</div></div>
+  </div>
+
+  <!-- Features -->
+  <section class="features">
+    <h2 class="features-title">Todo lo que necesitas</h2>
+    <p class="features-sub">Un sistema completo para administrar tu clínica veterinaria</p>
+    <div class="features-grid">
+      <div class="feature-card"><div class="feature-icon">👤</div><h3>Propietarios</h3><p>Registra y gestiona la información de contacto de los dueños de mascotas.</p></div>
+      <div class="feature-card"><div class="feature-icon">🐶</div><h3>Pacientes</h3><p>Historial clínico completo de cada mascota con especie, raza y propietario.</p></div>
+      <div class="feature-card"><div class="feature-icon">📅</div><h3>Citas Médicas</h3><p>Agenda inteligente con detección de conflictos de horario automática.</p></div>
+      <div class="feature-card"><div class="feature-icon">💊</div><h3>Tratamientos</h3><p>Prescripción y seguimiento de medicamentos con registro de observaciones.</p></div>
+    </div>
+  </section>
+
+  <footer>VetClinic Pro &copy; 2026 &mdash; <strong>Sistema de Gestión de Clínica Veterinaria</strong></footer>
+
+  <!-- Modal Login -->
+  <div class="modal-overlay" id="modal-login">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="login-title">Iniciar sesión</h3>
+        <button class="modal-close" onclick="cerrarModal('modal-login')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Usuario</label>
+        <input id="login-user" type="text" placeholder="Tu nombre de usuario" autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input id="login-pass" type="password" placeholder="••••••••"
+          onkeydown="if(event.key==='Enter') entrar()" />
+      </div>
+      <div class="error-msg" id="login-error"></div>
+      <div class="modal-footer-btns">
+        <button class="btn-cancel" onclick="cerrarModal('modal-login')">Cancelar</button>
+        <button class="btn-submit client" id="btn-entrar" onclick="entrar()">Entrar →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Registro -->
+  <div class="modal-overlay" id="modal-registro">
+    <div class="modal-box" style="max-width:480px;max-height:90vh;overflow-y:auto">
+      <div class="modal-header">
+        <h3>🐶 Crear cuenta</h3>
+        <button class="modal-close" onclick="cerrarModal('modal-registro')">✕</button>
+      </div>
+      <div class="form-group"><label>Nombre completo *</label><input id="reg-nombre" type="text" placeholder="Ej. Juan Pérez" /></div>
+      <div class="form-group"><label>Correo electrónico *</label><input id="reg-email" type="email" placeholder="correo@email.com" /></div>
+      <div class="form-group"><label>Teléfono *</label><input id="reg-tel" type="tel" placeholder="555-0000" /></div>
+      <div class="form-group"><label>Dirección *</label><input id="reg-dir" type="text" placeholder="Av. Principal 123" /></div>
+      <div class="form-group"><label>Usuario (para iniciar sesión) *</label><input id="reg-user" type="text" placeholder="Ej. juanperez" autocomplete="off" /></div>
+      <div class="form-group"><label>Contraseña * (mínimo 4 caracteres)</label><input id="reg-pass" type="password" placeholder="••••••••" /></div>
+      <div class="form-group"><label>Confirmar contraseña *</label><input id="reg-pass2" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter') registrar()" /></div>
+      <div class="error-msg" id="reg-error"></div>
+      <div class="modal-footer-btns">
+        <button class="btn-cancel" onclick="cerrarModal('modal-registro')">Cancelar</button>
+        <button class="btn-submit client" onclick="registrar()">Crear cuenta →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-land" style="display:none;position:fixed;bottom:28px;right:28px;padding:14px 22px;
+    border-radius:12px;color:#fff;font-size:13px;font-weight:700;z-index:999;
+    box-shadow:0 8px 32px rgba(0,0,0,.5);backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.15)"></div>
+
+  <script src="db.js"></script>
+  <script>
+    // ── Partículas en canvas ──────────────────────────────────────
+    (function initParticles() {
+      const canvas = document.getElementById("particles-canvas");
+      const ctx    = canvas.getContext("2d");
+      let W, H, particles;
+
+      function resize() {
+        W = canvas.width  = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function makeParticle() {
+        return {
+          x: Math.random() * W,
+          y: H + Math.random() * 200,
+          r: Math.random() * 3 + 1,
+          speed: Math.random() * 0.6 + 0.2,
+          opacity: Math.random() * 0.4 + 0.05,
+          color: Math.random() > 0.5 ? "0,176,255" : "124,77,255"
+        };
+      }
+
+      particles = Array.from({ length: 40 }, makeParticle);
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        particles.forEach(p => {
+          p.y -= p.speed;
+          if (p.y < -10) { Object.assign(p, makeParticle()); p.y = H + 10; }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(" + p.color + "," + p.opacity + ")";
+          ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // ── Toast ─────────────────────────────────────────────────────
+    function toastLand(msg, ok) {
+      const el = document.getElementById("toast-land");
+      el.textContent = msg;
+      el.style.background = (ok === false) ? "#e53e3e" : "#38a169";
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(function() { el.style.display = "none"; }, 3200);
+    }
+
+    // ── Modales ───────────────────────────────────────────────────
+    function cerrarModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    var loginRole = null;
+
+    function abrirLogin(role) {
+      loginRole = role;
+      var isAdmin = role === "admin";
+      document.getElementById("login-title").textContent = isAdmin ? "🏥 Acceso Administrador" : "🐶 Iniciar sesión";
+      document.getElementById("btn-entrar").className    = "btn-submit " + role;
+      document.getElementById("login-user").value = "";
+      document.getElementById("login-pass").value = "";
+      document.getElementById("login-error").style.display = "none";
+      document.getElementById("modal-login").classList.add("open");
+      setTimeout(function() { document.getElementById("login-user").focus(); }, 120);
+    }
+
+    function abrirRegistro() {
+      ["reg-nombre","reg-email","reg-tel","reg-dir","reg-user","reg-pass","reg-pass2"].forEach(function(id) {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("reg-error").style.display = "none";
+      document.getElementById("modal-registro").classList.add("open");
+      setTimeout(function() { document.getElementById("reg-nombre").focus(); }, 120);
+    }
+
+    // ── Login ─────────────────────────────────────────────────────
+    function entrar() {
+      var user  = document.getElementById("login-user").value.trim().toLowerCase();
+      var pass  = document.getElementById("login-pass").value;
+      var errEl = document.getElementById("login-error");
+
+      if (!user || !pass) {
+        errEl.textContent = "Completa usuario y contraseña.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      if (loginRole === "admin") {
+        if (user === "admin" && pass === "admin123") {
+          sessionStorage.setItem("vet_role", "admin");
+          sessionStorage.setItem("vet_user", "admin");
+          window.location.href = "index.html";
+        } else {
+          errEl.textContent = "Credenciales de administrador incorrectas.";
+          errEl.style.display = "block";
+          document.getElementById("login-pass").value = "";
+        }
+        return;
+      }
+
+      // Login cliente — busca en IndexedDB
+      getAll("clientes").then(function(clientes) {
+        var cliente = clientes.find(function(c) { return c.usuario === user && c.password === pass; });
+        if (cliente) {
+          sessionStorage.setItem("vet_role", "client");
+          sessionStorage.setItem("vet_user", user);
+          sessionStorage.setItem("vet_nombre", cliente.nombre);
+          window.location.href = "cliente.html";
+        } else {
+          errEl.textContent = "Usuario o contraseña incorrectos.";
+          errEl.style.display = "block";
+          document.getElementById("login-pass").value = "";
+          document.getElementById("login-pass").focus();
+        }
+      }).catch(function() {
+        errEl.textContent = "Error al conectar con la base de datos.";
+        errEl.style.display = "block";
+      });
+    }
+
+    // ── Registro ──────────────────────────────────────────────────
+    function registrar() {
+      var nombre  = document.getElementById("reg-nombre").value.trim();
+      var email   = document.getElementById("reg-email").value.trim();
+      var tel     = document.getElementById("reg-tel").value.trim();
+      var dir     = document.getElementById("reg-dir").value.trim();
+      var usuario = document.getElementById("reg-user").value.trim().toLowerCase();
+      var pass    = document.getElementById("reg-pass").value;
+      var pass2   = document.getElementById("reg-pass2").value;
+      var errEl   = document.getElementById("reg-error");
+
+      if (!nombre || !email || !tel || !dir || !usuario || !pass) {
+        errEl.textContent = "Completa todos los campos obligatorios.";
+        errEl.style.display = "block"; return;
+      }
+      if (pass.length < 4) {
+        errEl.textContent = "La contraseña debe tener al menos 4 caracteres.";
+        errEl.style.display = "block"; return;
+      }
+      if (pass !== pass2) {
+        errEl.textContent = "Las contraseñas no coinciden.";
+        errEl.style.display = "block"; return;
+      }
+
+      getAll("clientes").then(function(clientes) {
+        if (clientes.some(function(c) { return c.usuario === usuario; })) {
+          errEl.textContent = "Ese nombre de usuario ya está en uso.";
+          errEl.style.display = "block"; return;
+        }
+        if (clientes.some(function(c) { return c.email.toLowerCase() === email.toLowerCase(); })) {
+          errEl.textContent = "Ese correo ya está registrado.";
+          errEl.style.display = "block"; return;
+        }
+        var fecha = new Date().toISOString().slice(0, 10);
+        addRecord("clientes", {
+          nombre: nombre, email: email, telefono: tel,
+          direccion: dir, usuario: usuario, password: pass,
+          fechaRegistro: fecha
+        }).then(function() {
+          cerrarModal("modal-registro");
+          toastLand("¡Cuenta creada! Ya puedes iniciar sesión como \"" + usuario + "\".");
+        });
+      }).catch(function() {
+        errEl.textContent = "Error al guardar. Intenta de nuevo.";
+        errEl.style.display = "block";
+      });
+    }
+
+    // ── Init ──────────────────────────────────────────────────────
+    initDB().catch(function(e) { console.error("Error iniciando BD:", e); });
+  </script>
+</body>
+</html>
